@@ -1,0 +1,87 @@
+name: Update solved count badges
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-solved-count:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Count solved problems and update README
+        shell: bash
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+
+          SOLVED_ROOT = Path(".")
+          README = Path("README.md")
+
+          def count_files(extension: str) -> int:
+              if not SOLVED_ROOT.exists():
+                  return 0
+
+              return sum(
+                  1
+                  for file in SOLVED_ROOT.rglob(f"*{extension}")
+                  if file.is_file()
+              )
+
+          java_count = count_files(".java")
+          sql_count = count_files(".sql")
+          js_count = count_files(".js")
+
+          content = README.read_text(encoding="utf-8") if README.exists() else ""
+
+          start_marker = "<!-- solved-count-start -->"
+          end_marker = "<!-- solved-count-end -->"
+
+          badge_block = "\n".join([
+              start_marker,
+              f"![Java Solved](https://img.shields.io/badge/Java-{java_count}-brightgreen?style=for-the-badge)",
+              f"![SQL Solved](https://img.shields.io/badge/SQL-{sql_count}-blue?style=for-the-badge)",
+              f"![JavaScript Solved](https://img.shields.io/badge/JavaScript-{js_count}-yellow?style=for-the-badge)",
+              end_marker,
+          ])
+
+          if start_marker in content and end_marker in content:
+              before, remainder = content.split(start_marker, 1)
+              _, after = remainder.split(end_marker, 1)
+              content = f"{before}{badge_block}{after}"
+          else:
+              content = f"{badge_block}\n\n{content}" if content else f"{badge_block}\n"
+
+          README.write_text(content, encoding="utf-8")
+
+          print(f"Java: {java_count}")
+          print(f"SQL: {sql_count}")
+          print(f"JavaScript: {js_count}")
+          PY
+
+      - name: Commit and push if changed
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add README.md
+
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update solved count badges"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
