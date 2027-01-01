@@ -1,5 +1,5 @@
 <!-- solved-count-start -->
-![Java Solved](https://img.shields.io/badge/Java-11-brightgreen?style=for-the-badge)
+![Java Solved](https://img.shields.io/badge/Java-12-brightgreen?style=for-the-badge)
 ![SQL Solved](https://img.shields.io/badge/SQL-10-blue?style=for-the-badge)
 ![JavaScript Solved](https://img.shields.io/badge/JavaScript-1-yellow?style=for-the-badge)
 <!-- solved-count-end -->
