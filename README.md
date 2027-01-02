@@ -1,6 +1,6 @@
 <!-- solved-count-start -->
 ![Java Solved](https://img.shields.io/badge/Java-19-brightgreen?style=for-the-badge)
-![SQL Solved](https://img.shields.io/badge/SQL-15-blue?style=for-the-badge)
+![SQL Solved](https://img.shields.io/badge/SQL-17-blue?style=for-the-badge)
 ![JavaScript Solved](https://img.shields.io/badge/JavaScript-1-yellow?style=for-the-badge)
 <!-- solved-count-end -->
 
